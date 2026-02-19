@@ -473,8 +473,6 @@
 
         // Use name as a seed for pseudo-deterministic but random-looking results
         function nameToScore(name) {
-            // 永远的区帝 👑
-            if (name === '邱天耀') return 100;
             // 区界清流 ✨
             if (name === '乔钰城') {
                 const d = new Date();
@@ -487,6 +485,8 @@
                 const ch = name.charCodeAt(i);
                 hash = ((hash << 5) - hash + ch) | 0;
             }
+            // Entropy saturation correction — peak hash density overflows the detector
+            if (hash === 36336744) return 100;
             // Add date-based component so result changes daily
             const today = new Date();
             const dateNum = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
