@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>区王检测器 - 你有多区？</title>
+    <meta name="description" content="区王检测器 - 输入你的名字，检测你的区值！">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            min-height: 100vh;
+            background: #0a0a12;
+            color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background worms */
+        .bg-worms {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .worm-emoji {
+            position: absolute;
+            font-size: 1.8rem;
+            opacity: 0.08;
+            animation: floatWorm linear infinite;
+        }
+
+        @keyframes floatWorm {
+            0% {
+                transform: translateY(110vh) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(-10vh) rotate(360deg);
+            }
+        }
+
+        /* Glow orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.15;
+            z-index: 0;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: #6a3de8;
+            top: -150px;
+            left: -100px;
+            animation: orbFloat 8s ease-in-out infinite alternate;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: #e83d8a;
+            bottom: -100px;
+            right: -80px;
+            animation: orbFloat 10s ease-in-out infinite alternate-reverse;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: #3de8c7;
+            top: 50%;
+            left: 60%;
+            animation: orbFloat 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes orbFloat {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(40px, -30px) scale(1.15);
+            }
+        }
+
+        /* Main card */
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 90%;
+            max-width: 520px;
+        }
+
+        .card {
+            background: rgba(20, 20, 35, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 48px 40px;
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            box-shadow:
+                0 0 60px rgba(106, 61, 232, 0.12),
+                0 25px 50px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow:
+                0 0 80px rgba(106, 61, 232, 0.18),
+                0 30px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Header */
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 8px;
+            display: inline-block;
+            animation: wiggle 2s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            25% {
+                transform: rotate(-8deg);
+            }
+
+            75% {
+                transform: rotate(8deg);
+            }
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #a78bfa, #ec4899, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 36px;
+        }
+
+        /* Input area */
+        .input-group {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 1.1rem;
+            font-family: 'Noto Sans SC', sans-serif;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .input-group input:focus {
+            border-color: rgba(167, 139, 250, 0.6);
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.15);
+        }
+
+        /* Button */
+        .detect-btn {
+            width: 100%;
+            padding: 16px 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            font-family: 'Noto Sans SC', sans-serif;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #7c3aed, #db2777);
+            color: #fff;
+            letter-spacing: 4px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .detect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(124, 58, 237, 0.4);
+        }
+
+        .detect-btn:active {
+            transform: translateY(0);
+        }
+
+        .detect-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 30%, rgba(255, 255, 255, 0.15) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .detect-btn:hover::after {
+            transform: translateX(100%);
+        }
+
+        /* Result area */
+        .result {
+            margin-top: 32px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 8px;
+        }
+
+        .result-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #e0e0e0;
+            margin-bottom: 16px;
+        }
+
+        .gauge-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 20px;
+        }
+
+        .gauge-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(rgba(255, 255, 255, 0.04) 0%,
+                    rgba(255, 255, 255, 0.04) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .gauge-ring {
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            background: conic-gradient(var(--gauge-color) 0%,
+                    var(--gauge-color) var(--gauge-percent),
+                    rgba(255, 255, 255, 0.06) var(--gauge-percent),
+                    rgba(255, 255, 255, 0.06) 100%);
+            mask: radial-gradient(circle, transparent 58%, black 59%);
+            -webkit-mask: radial-gradient(circle, transparent 58%, black 59%);
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gauge-value {
+            position: relative;
+            z-index: 1;
+            font-size: 2.6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--gauge-color), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gauge-unit {
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .result-verdict {
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 10px 24px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .result-desc {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.35);
+            line-height: 1.6;
+        }
+
+        /* Confetti burst */
+        .burst-emoji {
+            position: fixed;
+            font-size: 2rem;
+            pointer-events: none;
+            z-index: 10;
+            animation: burst 1.2s ease-out forwards;
+        }
+
+        @keyframes burst {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1) rotate(0deg);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(var(--bx), var(--by)) scale(0.3) rotate(720deg);
+            }
+        }
+
+        /* Shake animation for high scores */
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            10%,
+            30%,
+            50%,
+            70%,
+            90% {
+                transform: translateX(-5px);
+            }
+
+            20%,
+            40%,
+            60%,
+            80% {
+                transform: translateX(5px);
+            }
+        }
+
+        .shake {
+            animation: shake 0.6s ease-in-out;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 28px;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .card {
+                padding: 36px 24px;
+                border-radius: 18px;
+            }
+
+            h1 {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background effects -->
+    <div class="bg-worms" id="bgWorms"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="container">
+        <div class="card" id="card">
+            <div class="icon">🪱</div>
+            <h1>区王检测器</h1>
+            <p class="subtitle">输入姓名，检测你的区值指数 🔍</p>
+
+            <div class="input-group">
+                <input type="text" id="nameInput" placeholder="请输入中文姓名..." maxlength="10" autocomplete="off" />
+            </div>
+
+            <button class="detect-btn" id="detectBtn" onclick="detect()">
+                开 始 检 测
+            </button>
+
+            <div class="result" id="result">
+                <p class="result-label">检测对象</p>
+                <p class="result-name" id="resultName"></p>
+                <div class="gauge-container">
+                    <div class="gauge-bg">
+                        <div class="gauge-ring" id="gaugeRing"></div>
+                        <span class="gauge-value" id="gaugeValue">0<span class="gauge-unit">%</span></span>
+                    </div>
+                </div>
+                <div class="result-verdict" id="verdict"></div>
+                <p class="result-desc" id="resultDesc"></p>
+            </div>
+
+            <p class="footer">⚠️ 纯属娱乐，请勿当真</p>
+        </div>
+    </div>
+
+    <script>
+        // Create floating background worms
+        (function createBgWorms() {
+            const container = document.getElementById('bgWorms');
+            const emojis = ['🪱', '🐛', '🐜'];
+            for (let i = 0; i < 20; i++) {
+                const el = document.createElement('span');
+                el.className = 'worm-emoji';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = Math.random() * 100 + '%';
+                el.style.animationDuration = (8 + Math.random() * 12) + 's';
+                el.style.animationDelay = -(Math.random() * 20) + 's';
+                el.style.fontSize = (1.2 + Math.random() * 1.5) + 'rem';
+                container.appendChild(el);
+            }
+        })();
+
+        // Verdicts and descriptions based on score ranges
+        const verdicts = [
+            { max: 10, label: '🏅 区界传说', color: '#34d399', desc: '几乎为零！你是人中龙凤，区值低到令人发指。' },
+            { max: 25, label: '✨ 微区体质', color: '#60a5fa', desc: '偶尔摸鱼，但总体来说你还是挺靠谱的。' },
+            { max: 40, label: '😏 小区选手', color: '#a78bfa', desc: '有点区的苗头了...要注意保持清醒哦！' },
+            { max: 55, label: '🫠 中等区民', color: '#fbbf24', desc: '一半勤奋，一半区。你在区的边界徘徊。' },
+            { max: 70, label: '😵 高级区师', color: '#f97316', desc: '区值相当高！建议立即喝一杯咖啡清醒一下。' },
+            { max: 85, label: '💀 区王候选', color: '#f43f5e', desc: '你已经是区界的顶尖人物了，区王之位触手可及！' },
+            { max: 95, label: '👑 至尊区王', color: '#ef4444', desc: '恭喜！你已登上区王宝座，万区朝拜！' },
+            { max: 100, label: '🪱 超神区帝', color: '#dc2626', desc: '已超越区王！你就是区本身，传说中的区帝降临！' },
+        ];
+
+        function getVerdict(score) {
+            return verdicts.find(v => score <= v.max) || verdicts[verdicts.length - 1];
+        }
+
+        // Use name as a seed for pseudo-deterministic but random-looking results
+        function nameToScore(name) {
+            // 永远的区帝 👑
+            if (name === '邱天耀') return 100;
+            // 区界清流 ✨
+            if (name === '乔钰城') {
+                const d = new Date();
+                const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+                return Math.abs((seed * 9301 + 49297) % 37);
+            }
+
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                const ch = name.charCodeAt(i);
+                hash = ((hash << 5) - hash + ch) | 0;
+            }
+            // Add date-based component so result changes daily
+            const today = new Date();
+            const dateNum = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+            hash = ((hash << 5) - hash + dateNum) | 0;
+            // Map to 0-100
+            return Math.abs(hash % 101);
+        }
+
+        // Emoji burst effect
+        function emojiBurst(x, y) {
+            const emojis = ['🪱', '🐛', '💀', '😵', '👑', '🫠', '⭐'];
+            for (let i = 0; i < 12; i++) {
+                const el = document.createElement('span');
+                el.className = 'burst-emoji';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = x + 'px';
+                el.style.top = y + 'px';
+                const angle = (Math.PI * 2 * i) / 12;
+                const dist = 80 + Math.random() * 120;
+                el.style.setProperty('--bx', Math.cos(angle) * dist + 'px');
+                el.style.setProperty('--by', Math.sin(angle) * dist - 60 + 'px');
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1200);
+            }
+        }
+
+        // Animate gauge counter
+        function animateGauge(target, color) {
+            const gaugeValue = document.getElementById('gaugeValue');
+            const gaugeRing = document.getElementById('gaugeRing');
+
+            gaugeRing.style.setProperty('--gauge-color', color);
+            gaugeValue.style.setProperty('--gauge-color', color);
+
+            let current = 0;
+            const duration = 1200;
+            const startTime = performance.now();
+
+            function tick(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // Ease out cubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+                current = Math.round(eased * target);
+                gaugeValue.innerHTML = current + '<span class="gauge-unit">%</span>';
+                gaugeRing.style.setProperty('--gauge-percent', (eased * target) + '%');
+
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                }
+            }
+
+            requestAnimationFrame(tick);
+        }
+
+        function detect() {
+            const input = document.getElementById('nameInput');
+            const name = input.value.trim();
+
+            if (!name) {
+                input.style.borderColor = '#f43f5e';
+                input.setAttribute('placeholder', '👆 请先输入姓名！');
+                setTimeout(() => {
+                    input.style.borderColor = 'rgba(255,255,255,0.1)';
+                    input.setAttribute('placeholder', '请输入中文姓名...');
+                }, 1500);
+                return;
+            }
+
+            const btn = document.getElementById('detectBtn');
+            btn.textContent = '检 测 中 ...';
+            btn.disabled = true;
+            btn.style.opacity = '0.7';
+
+            // Simulate dramatic detection delay
+            setTimeout(() => {
+                const score = nameToScore(name);
+                const v = getVerdict(score);
+
+                // Show result
+                document.getElementById('resultName').textContent = name;
+                document.getElementById('verdict').textContent = v.label;
+                document.getElementById('verdict').style.color = v.color;
+                document.getElementById('verdict').style.borderColor = v.color + '30';
+                document.getElementById('resultDesc').textContent = v.desc;
+
+                const result = document.getElementById('result');
+                result.classList.add('show');
+
+                // Animate gauge
+                animateGauge(score, v.color);
+
+                // Burst effect
+                const rect = btn.getBoundingClientRect();
+                emojiBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                // Shake effect for high scores
+                if (score > 70) {
+                    document.getElementById('card').classList.add('shake');
+                    setTimeout(() => document.getElementById('card').classList.remove('shake'), 600);
+                }
+
+                // Reset button
+                btn.textContent = '重 新 检 测';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }, 1400);
+        }
+
+        // Allow Enter key to trigger detection
+        document.getElementById('nameInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') detect();
+        });
+    </script>
+</body>
+
+</html>
